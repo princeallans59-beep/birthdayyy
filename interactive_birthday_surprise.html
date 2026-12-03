@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Birthday Surprise ✨</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Dancing Script, Playfair Display & Quicksand -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Playfair+Display:ital,wght@0,500;0,700;1,500&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Custom Fonts & Base Styling */
+        :root {
+            --rose-gold: #b76e79;
+            --blush-pink: #ffe4e8;
+            --deep-rose: #e11d48;
+            --warm-cream: #fff9fa;
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #fff0f3 0%, #ffe3e8 45%, #fad2e1 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #4a2c36;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .font-script {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .font-serif-elegant {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Glassmorphism Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1.5px solid rgba(255, 255, 255, 0.9);
+            box-shadow: 0 20px 50px rgba(225, 29, 72, 0.12), 0 4px 15px rgba(183, 110, 121, 0.08);
+        }
+
+        /* Animations */
+        @keyframes pulseGlow {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.5);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 22px 6px rgba(244, 63, 94, 0.3);
+                transform: scale(1.03);
+            }
+        }
+
+        .btn-glow {
+            animation: pulseGlow 2.4s infinite ease-in-out;
+        }
+
+        .btn-glow:hover {
+            animation: wiggle 0.45s ease-in-out;
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg) scale(1.05); }
+            25% { transform: rotate(-3deg) scale(1.05); }
+            50% { transform: rotate(3deg) scale(1.05); }
+            75% { transform: rotate(-2deg) scale(1.05); }
+        }
+
+        @keyframes floatGentle {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .animate-float {
+            animation: floatGentle 3s ease-in-out infinite;
+        }
+
+        @keyframes giftShake {
+            0% { transform: rotate(0deg) scale(1); }
+            20% { transform: rotate(-10deg) scale(1.08); }
+            40% { transform: rotate(10deg) scale(1.1); }
+            60% { transform: rotate(-8deg) scale(1.08); }
+            80% { transform: rotate(8deg) scale(1.05); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
+
+        .gift-shake {
+            animation: giftShake 0.5s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(18px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .stage-enter {
+            animation: fadeSlideUp 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Custom Scrollbar for the final letter on small screens */
+        .letter-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .letter-scroll::-webkit-scrollbar-track {
+            background: rgba(255, 228, 232, 0.4);
+            border-radius: 10px;
+        }
+        .letter-scroll::-webkit-scrollbar-thumb {
+            background: rgba(244, 63, 94, 0.35);
+            border-radius: 10px;
+        }
+
+        /* Rose gold gradient button */
+        .btn-rose-gradient {
+            background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+            transition: all 0.25s ease;
+        }
+        .btn-rose-gradient:hover {
+            background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(225, 29, 72, 0.45);
+        }
+        .btn-rose-gradient:active {
+            transform: scale(0.96);
+        }
+    </style>
+</head>
+<body class="relative flex items-center justify-center p-4 sm:p-6">
+
+    <!-- Background Floating Hearts & Confetti Canvas -->
+    <canvas id="particle-canvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+    <!-- Subtle "Personalize Names" Toggle Button in Top Right -->
+    <button id="edit-names-btn" onclick="toggleNameModal()" title="Customize Names" 
+        class="fixed top-4 right-4 z-30 bg-white/75 hover:bg-white text-rose-500 border border-rose-200 shadow-sm px-3 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 transition-all backdrop-blur-md">
+        <span>✏️</span>
+        <span class="hidden sm:inline">Personalize</span>
+    </button>
+
+    <!-- Personalize Modal -->
+    <div id="name-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-rose-950/30 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl border border-rose-100 stage-enter">
+            <h3 class="font-serif-elegant text-xl font-bold text-rose-900 mb-1">Personalize Your Card</h3>
+            <p class="text-xs text-rose-600/80 mb-4">Add her name and yours before sharing the link or handing over your device.</p>
+            
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-rose-800 uppercase tracking-wider mb-1">Her Name</label>
+                    <input type="text" id="input-her-name" placeholder="e.g., Sophia, My Love..." 
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400 text-sm text-rose-950 bg-rose-50/40">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-rose-800 uppercase tracking-wider mb-1">Your Name</label>
+                    <input type="text" id="input-your-name" placeholder="e.g., Alex, Forever Yours..." 
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-rose-200 focus:outline-none focus:ring-2 focus:ring-rose-400 text-sm text-rose-950 bg-rose-50/40">
+                </div>
+            </div>
+
+            <div class="mt-5 flex justify-end gap-2">
+                <button onclick="toggleNameModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 transition">Cancel</button>
+                <button onclick="saveCustomNames()" class="btn-rose-gradient text-white px-5 py-2 rounded-xl text-xs font-bold shadow-md">Save Names ✨</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-box" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-40 pointer-events-none transition-all duration-300 opacity-0 translate-y-4">
+        <div id="toast-content" class="bg-rose-900/90 text-white px-5 py-2.5 rounded-full text-sm font-medium shadow-xl backdrop-blur-md flex items-center gap-2 whitespace-nowrap">
+            <span>💖</span>
+            <span id="toast-text">Sending warm hugs!</span>
+        </div>
+    </div>
+
+    <!-- Main Interactive Card Container -->
+    <main id="main-card" class="glass-card relative z-10 w-full max-w-md sm:max-w-lg rounded-3xl p-6 sm:p-10 text-center transition-all duration-500 overflow-hidden">
+        
+        <!-- Progress Dots Indicator -->
+        <div id="step-indicators" class="flex items-center justify-center gap-2 mb-6">
+            <span class="step-dot w-2.5 h-2.5 rounded-full bg-rose-500 transition-all duration-300"></span>
+            <span class="step-dot w-2 h-2 rounded-full bg-rose-200 transition-all duration-300"></span>
+            <span class="step-dot w-2 h-2 rounded-full bg-rose-200 transition-all duration-300"></span>
+            <span class="step-dot w-2 h-2 rounded-full bg-rose-200 transition-all duration-300"></span>
+            <span class="step-dot w-2 h-2 rounded-full bg-rose-200 transition-all duration-300"></span>
+        </div>
+
+        <!-- ================= STAGE 1: WELCOME ================= -->
+        <section id="stage-1" class="stage-view stage-enter">
+            <div class="w-20 h-20 mx-auto mb-5 rounded-full bg-gradient-to-tr from-rose-200 to-pink-100 flex items-center justify-center shadow-inner animate-float">
+                <span class="text-4xl">✨</span>
+            </div>
+            
+            <p class="text-xs font-bold uppercase tracking-widest text-rose-400 mb-2">Special Delivery</p>
+            <h1 class="font-script text-4xl sm:text-5xl font-bold text-rose-600 mb-3">
+                Hey <span class="her-name-display">Birthday Girl</span>! ✨
+            </h1>
+            <p class="text-rose-800/80 text-sm sm:text-base leading-relaxed mb-8 max-w-sm mx-auto">
+                Someone put together a little something special just to celebrate you today. Ready to see what's inside?
+            </p>
+
+            <button onclick="goToStage(2)" class="btn-rose-gradient btn-glow text-white font-bold text-base sm:text-lg px-8 py-4 rounded-full shadow-lg cursor-pointer inline-flex items-center gap-2">
+                <span>Tap to open your surprise</span>
+                <span>💌</span>
+            </button>
+        </section>
+
+        <!-- ================= STAGE 2: PLAYFUL DODGE/CATCH ================= -->
+        <section id="stage-2" class="stage-view hidden">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-rose-100 flex items-center justify-center text-3xl">
+                😏
+            </div>
+            <h2 class="font-serif-elegant text-2xl sm:text-3xl font-bold text-rose-900 mb-2">
+                First, let's see if you're ready for this...
+            </h2>
+            <p id="dodge-subtitle" class="text-rose-700/80 text-sm mb-6">
+                Choose wisely! Are you officially ready for the birthday magic?
+            </p>
+
+            <!-- Playful Arena for Dodge Button -->
+            <div id="dodge-arena" class="relative w-full h-44 sm:h-48 rounded-2xl bg-rose-50/60 border border-rose-200/70 p-4 flex flex-col sm:flex-row items-center justify-center gap-4 overflow-hidden">
+                
+                <!-- Yes Button -->
+                <button onclick="goToStage(3)" class="btn-rose-gradient text-white font-bold px-6 py-3.5 rounded-full shadow-md z-10 text-sm sm:text-base cursor-pointer">
+                    Yes, I'm ready! 💖
+                </button>
+
+                <!-- Playful Dodging No Button -->
+                <button id="no-btn" 
+                    onmouseenter="dodgeNoButton(event)" 
+                    ontouchstart="dodgeNoButton(event)" 
+                    onclick="dodgeNoButton(event)"
+                    class="bg-white hover:bg-rose-50 text-rose-500 border border-rose-200 font-semibold px-5 py-3 rounded-full shadow-sm text-sm transition-all duration-200 cursor-pointer z-20 whitespace-nowrap">
+                    No, wait
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= STAGE 3: BIRTHDAY MAGIC METER ================= -->
+        <section id="stage-3" class="stage-view hidden">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-rose-100 flex items-center justify-center text-3xl animate-float">
+                🪄
+            </div>
+            <h2 class="font-serif-elegant text-2xl sm:text-3xl font-bold text-rose-900 mb-2">
+                How amazing is your birthday going to be?
+            </h2>
+            <p class="text-rose-700/80 text-sm mb-6">
+                Tap the magic wand button below to charge up today's celebration!
+            </p>
+
+            <!-- Heart & Progress Meter -->
+            <div class="max-w-xs mx-auto mb-6">
+                <div class="flex justify-between items-end mb-2">
+                    <span id="meter-status" class="text-xs font-bold text-rose-500 italic">Waiting for magic...</span>
+                    <span id="meter-percent" class="text-lg font-extrabold text-rose-600">0%</span>
+                </div>
+                
+                <!-- Progress Track -->
+                <div class="w-full h-5 bg-rose-100 rounded-full p-1 shadow-inner overflow-hidden border border-rose-200/60">
+                    <div id="meter-bar" class="h-full w-0 rounded-full bg-gradient-to-r from-pink-400 via-rose-500 to-red-500 transition-all duration-300 ease-out flex items-center justify-end pr-1">
+                    </div>
+                </div>
+
+                <!-- 5 Heart Indicators -->
+                <div class="flex justify-center gap-3 mt-4 text-2xl">
+                    <span class="meter-heart opacity-25 transition-all duration-300 transform scale-90">💖</span>
+                    <span class="meter-heart opacity-25 transition-all duration-300 transform scale-90">💖</span>
+                    <span class="meter-heart opacity-25 transition-all duration-300 transform scale-90">💖</span>
+                    <span class="meter-heart opacity-25 transition-all duration-300 transform scale-90">💖</span>
+                    <span class="meter-heart opacity-25 transition-all duration-300 transform scale-90">💖</span>
+                </div>
+            </div>
+
+            <button id="boost-btn" onclick="boostMagic()" class="btn-rose-gradient text-white font-bold px-7 py-4 rounded-full shadow-lg text-base cursor-pointer inline-flex items-center gap-2">
+                <span>Boost the Birthday Magic!</span>
+                <span>🪄</span>
+            </button>
+        </section>
+
+        <!-- ================= STAGE 4: GIFT BOX UNWRAP ================= -->
+        <section id="stage-4" class="stage-view hidden">
+            <p class="text-xs font-bold uppercase tracking-widest text-rose-400 mb-1">Almost There</p>
+            <h2 class="font-serif-elegant text-2xl sm:text-3xl font-bold text-rose-900 mb-2">
+                One last thing...
+            </h2>
+            <p id="gift-instruction" class="text-rose-700/80 text-sm mb-6">
+                Tap the gift box <span class="font-bold text-rose-600">3 times</span> to unwrap your message!
+            </p>
+
+            <!-- Interactive SVG Gift Box -->
+            <div class="my-4 flex flex-col items-center justify-center">
+                <button id="gift-box-btn" onclick="tapGiftBox()" aria-label="Tap gift box to unwrap"
+                    class="relative group p-6 rounded-3xl bg-gradient-to-b from-rose-50 to-pink-100/80 border-2 border-rose-200/80 shadow-md hover:shadow-xl transition-all cursor-pointer focus:outline-none">
+                    
+                    <!-- Glow ring behind gift -->
+                    <div id="gift-glow" class="absolute inset-0 rounded-3xl bg-rose-400/20 blur-xl opacity-0 transition-opacity duration-300"></div>
+
+                    <!-- Custom SVG Gift Box -->
+                    <svg id="gift-svg" class="w-32 h-32 sm:w-36 sm:h-36 relative z-10 transition-transform duration-300" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- Box Base -->
+                        <rect x="22" y="54" width="76" height="52" rx="8" fill="#FB7185"/>
+                        <rect x="22" y="54" width="76" height="10" fill="#E11D48" opacity="0.25"/>
+                        <!-- Vertical Ribbon on Base -->
+                        <rect x="53" y="54" width="14" height="52" fill="#FFF1F2"/>
+                        
+                        <!-- Box Lid Group (Moves up as tapped) -->
+                        <g id="gift-lid" class="transition-transform duration-300 origin-center">
+                            <rect x="16" y="38" width="88" height="18" rx="6" fill="#F43F5E"/>
+                            <!-- Ribbon on Lid -->
+                            <rect x="53" y="38" width="14" height="18" fill="#FFE4E6"/>
+                            <!-- Bow Loops -->
+                            <path d="M60 38C60 38 40 18 32 28C24 38 48 38 60 38Z" fill="#FFF1F2" stroke="#FFE4E6" stroke-width="2"/>
+                            <path d="M60 38C60 38 80 18 88 28C96 38 72 38 60 38Z" fill="#FFF1F2" stroke="#FFE4E6" stroke-width="2"/>
+                            <circle cx="60" cy="36" r="5" fill="#FFE4E6"/>
+                        </g>
+
+                        <!-- Sparkles peeking out when cracked -->
+                        <g id="gift-sparkles" class="opacity-0 transition-opacity duration-300">
+                            <circle cx="42" cy="48" r="3" fill="#FDE047"/>
+                            <circle cx="78" cy="46" r="3.5" fill="#FDE047"/>
+                            <circle cx="60" cy="42" r="4" fill="#FEF08A"/>
+                        </g>
+                    </svg>
+
+                    <!-- Tap Counter Pill -->
+                    <div class="mt-2 inline-block bg-white/90 text-rose-600 font-bold text-xs px-3.5 py-1 rounded-full shadow-sm border border-rose-100">
+                        <span id="gift-taps-left">3 taps left</span> 🎁
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- ================= STAGE 5: FINAL HEARTFELT MESSAGE ================= -->
+        <section id="stage-5" class="stage-view hidden text-left">
+            <!-- Header Banner -->
+            <div class="text-center mb-5">
+                <div class="inline-flex items-center justify-center px-3.5 py-1 rounded-full bg-rose-100 text-rose-600 text-xs font-bold tracking-wider uppercase mb-2">
+                    🎂 Happy Birthday! 🎂
+                </div>
+                <h1 class="font-script text-4xl sm:text-5xl font-bold text-rose-600 leading-tight">
+                    To <span class="her-name-display">You</span>, Today & Always
+                </h1>
+            </div>
+
+            <!-- Romantic Letter Card -->
+            <div class="bg-gradient-to-b from-white/95 to-rose-50/90 border border-rose-200/80 rounded-2xl p-5 sm:p-6 shadow-inner max-h-[52vh] overflow-y-auto letter-scroll space-y-3.5 text-rose-950/90 text-sm sm:text-base leading-relaxed">
+                <p class="font-serif-elegant italic text-lg text-rose-800">
+                    Dearest <span class="her-name-display font-semibold">Beautiful</span>,
+                </p>
+                
+                <p>
+                    Today isn’t just another day on the calendar—it’s the celebration of the warmth, laughter, and light you bring into the world just by being who you are.
+                </p>
+
+                <p>
+                    You have a rare way of making ordinary moments feel unforgettable and brightening every room you walk into. I hope this new year of your life wraps you in the exact same kindness, joy, and magic that you effortlessly give to everyone lucky enough to know you.
+                </p>
+
+                <p>
+                    May your days ahead be filled with sweet surprises, dreams coming true, endless reasons to smile, and moments that make your heart feel completely full.
+                </p>
+
+                <div class="pt-2 border-t border-rose-200/60 flex items-center justify-between">
+                    <div>
+                        <p class="text-xs text-rose-500 uppercase tracking-wider font-bold">With all my love,</p>
+                        <p class="font-script text-2xl text-rose-600 font-bold your-name-display">Someone Who Adores You</p>
+                    </div>
+                    <span class="text-3xl animate-float">💝</span>
+                </div>
+            </div>
+
+            <!-- Interactive Footer Actions -->
+            <div class="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button onclick="sendVirtualHug()" class="w-full sm:w-auto btn-rose-gradient text-white font-bold px-6 py-3.5 rounded-full shadow-lg text-sm sm:text-base cursor-pointer flex items-center justify-center gap-2">
+                    <span>Send a Virtual Hug</span>
+                    <span>🤗</span>
+                </button>
+
+                <button onclick="replaySurprise()" class="w-full sm:w-auto bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 font-semibold px-5 py-3.5 rounded-full text-sm transition cursor-pointer flex items-center justify-center gap-1.5">
+                    <span>↻</span>
+                    <span>Replay</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        /* ==========================================================================
+           STATE & CUSTOMIZATION
+           ========================================================================== */
+        let currentStage = 1;
+        let herName = "Birthday Girl";
+        let herLetterName = "Beautiful";
+        let yourName = "Someone Who Adores You";
+
+        // Load saved names from URL params or localStorage if present
+        function initNames() {
+            const params = new URLSearchParams(window.location.search);
+            const urlHer = params.get('to');
+            const urlYour = params.get('from');
+
+            if (urlHer) {
+                herName = urlHer.trim();
+                herLetterName = urlHer.trim();
+            }
+            if (urlYour) {
+                yourName = urlYour.trim();
+            }
+            updateNameDisplays();
+        }
+
+        function updateNameDisplays() {
+            document.querySelectorAll('.her-name-display').forEach((el, idx) => {
+                // First occurrence is Stage 1 ("Hey Birthday Girl!"), others are Stage 5
+                if (idx === 0 && herName === "Birthday Girl") {
+                    el.textContent = "Birthday Girl";
+                } else if (idx > 0 && herName === "Birthday Girl") {
+                    el.textContent = "You";
+                    if (el.classList.contains('font-semibold')) el.textContent = "Beautiful";
+                } else {
+                    el.textContent = herName;
+                }
+            });
+            document.querySelectorAll('.your-name-display').forEach(el => {
+                el.textContent = yourName;
+            });
+        }
+
+        function toggleNameModal() {
+            const modal = document.getElementById('name-modal');
+            const isHidden = modal.classList.contains('hidden');
+            if (isHidden) {
+                document.getElementById('input-her-name').value = herName === "Birthday Girl" ? "" : herName;
+                document.getElementById('input-your-name').value = yourName === "Someone Who Adores You" ? "" : yourName;
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            } else {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function saveCustomNames() {
+            const hVal = document.getElementById('input-her-name').value.trim();
+            const yVal = document.getElementById('input-your-name').value.trim();
+
+            herName = hVal || "Birthday Girl";
+            herLetterName = hVal || "Beautiful";
+            yourName = yVal || "Someone Who Adores You";
+
+            updateNameDisplays();
+            toggleNameModal();
+            showToast("Names updated! ✨");
+        }
+
+        /* ==========================================================================
+           STAGE NAVIGATION
+           ========================================================================== */
+        function goToStage(stageNum) {
+            currentStage = stageNum;
+
+            // Hide all stages
+            document.querySelectorAll('.stage-view').forEach(sec => {
+                sec.classList.add('hidden');
+                sec.classList.remove('stage-enter');
+            });
+
+            // Show target stage with animation
+            const target = document.getElementById(`stage-${stageNum}`);
+            if (target) {
+                target.classList.remove('hidden');
+                void target.offsetWidth; // trigger reflow for clean animation
+                target.classList.add('stage-enter');
+            }
+
+            // Update progress dots
+            const dots = document.querySelectorAll('.step-dot');
+            dots.forEach((dot, idx) => {
+                if (idx < stageNum) {
+                    dot.classList.remove('bg-rose-200', 'w-2', 'h-2');
+                    dot.classList.add('bg-rose-500', 'w-2.5', 'h-2.5');
+                } else {
+                    dot.classList.remove('bg-rose-500', 'w-2.5', 'h-2.5');
+                    dot.classList.add('bg-rose-200', 'w-2', 'h-2');
+                }
+            });
+
+            // Reset stage-specific states if entering
+            if (stageNum === 2) resetStage2();
+            if (stageNum === 3) resetStage3();
+            if (stageNum === 4) resetStage4();
+            if (stageNum === 5) {
+                launchConfettiBurst(130);
+                launchHeartBurst(25);
+            }
+        }
+
+        /* ==========================================================================
+           STAGE 2: PLAYFUL DODGING "NO" BUTTON
+           ========================================================================== */
+        const dodgePhrases = [
+            "Nice try! 😜",
+            "Too slow! 🏃‍♀️💨",
+            "Wrong button 😉",
+            "Click the pink one! 💖",
+            "Nope, can't catch me!",
+            "Are you sure? Try again! ✨",
+            "Hint: It's the glowing button 👉"
+        ];
+        let dodgeCount = 0;
+
+        function resetStage2() {
+            dodgeCount = 0;
+            const noBtn = document.getElementById('no-btn');
+            noBtn.style.position = 'relative';
+            noBtn.style.left = 'auto';
+            noBtn.style.top = 'auto';
+            noBtn.textContent = "No, wait";
+            document.getElementById('dodge-subtitle').textContent = "Choose wisely! Are you officially ready for the birthday magic?";
+        }
+
+        function dodgeNoButton(e) {
+            if (e) e.preventDefault();
+            
+            const arena = document.getElementById('dodge-arena');
+            const noBtn = document.getElementById('no-btn');
+            
+            // Switch to absolute positioning inside the arena on first dodge
+            noBtn.style.position = 'absolute';
+
+            const arenaRect = arena.getBoundingClientRect();
+            const btnRect = noBtn.getBoundingClientRect();
+
+            // Calculate safe boundaries inside the arena
+            const padding = 12;
+            const maxX = Math.max(padding, arenaRect.width - btnRect.width - padding);
+            const maxY = Math.max(padding, arenaRect.height - btnRect.height - padding);
+
+            const randomX = Math.floor(Math.random() * (maxX - padding)) + padding;
+            const randomY = Math.floor(Math.random() * (maxY - padding)) + padding;
+
+            noBtn.style.left = `${randomX}px`;
+            noBtn.style.top = `${randomY}px`;
+
+            // Update playful text
+            const phrase = dodgePhrases[dodgeCount % dodgePhrases.length];
+            noBtn.textContent = phrase;
+            dodgeCount++;
+
+            if (dodgeCount === 3) {
+                document.getElementById('dodge-subtitle').textContent = "Haha, that button doesn't want to be clicked! 😉";
+            }
+        }
+
+        /* ==========================================================================
+           STAGE 3: BIRTHDAY MAGIC METER (5 TAPS)
+           ========================================================================== */
+        let magicTaps = 0;
+        const magicMessages = [
+            "Loading extra cake... 🍰",
+            "Adding unlimited smiles... 😊",
+            "Sprinkling good vibes... ✨",
+            "Almost there! Keep going... 🌟",
+            "MAX MAGIC REACHED! 💖🎉"
+        ];
+
+        function resetStage3() {
+            magicTaps = 0;
+            document.getElementById('meter-bar').style.width = '0%';
+            document.getElementById('meter-percent').textContent = '0%';
+            document.getElementById('meter-status').textContent = 'Waiting for magic...';
+            const boostBtn = document.getElementById('boost-btn');
+            boostBtn.disabled = false;
+            boostBtn.innerHTML = '<span>Boost the Birthday Magic!</span><span>🪄</span>';
+            document.querySelectorAll('.meter-heart').forEach(h => {
+                h.classList.add('opacity-25', 'scale-90');
+                h.classList.remove('opacity-100', 'scale-125');
+            });
+        }
+
+        function boostMagic() {
+            if (magicTaps >= 5) return;
+
+            magicTaps++;
+            const percentage = magicTaps * 20;
+
+            // Update bar & percentage
+            document.getElementById('meter-bar').style.width = `${percentage}%`;
+            document.getElementById('meter-percent').textContent = `${percentage}%`;
+            document.getElementById('meter-status').textContent = magicMessages[magicTaps - 1];
+
+            // Light up corresponding heart
+            const hearts = document.querySelectorAll('.meter-heart');
+            if (hearts[magicTaps - 1]) {
+                hearts[magicTaps - 1].classList.remove('opacity-25', 'scale-90');
+                hearts[magicTaps - 1].classList.add('opacity-100', 'scale-125');
+            }
+
+            // Small mini-burst of hearts on each tap
+            launchHeartBurst(6);
+
+            if (magicTaps === 5) {
+                const boostBtn = document.getElementById('boost-btn');
+                boostBtn.disabled = true;
+                boostBtn.innerHTML = '<span>100% Charged! Opening next step...</span><span>✨</span>';
+                launchConfettiBurst(40);
+                setTimeout(() => {
+                    goToStage(4);
+                }, 1150);
+            }
+        }
+
+        /* ==========================================================================
+           STAGE 4: GIFT BOX UNWRAP (3 TAPS)
+           ========================================================================== */
+        let giftTaps = 0;
+
+        function resetStage4() {
+            giftTaps = 0;
+            document.getElementById('gift-taps-left').textContent = '3 taps left';
+            document.getElementById('gift-lid').style.transform = 'translateY(0px) rotate(0deg)';
+            document.getElementById('gift-sparkles').style.opacity = '0';
+            document.getElementById('gift-glow').style.opacity = '0';
+        }
+
+        function tapGiftBox() {
+            if (giftTaps >= 3) return;
+            giftTaps++;
+
+            const giftSvg = document.getElementById('gift-svg');
+            const lid = document.getElementById('gift-lid');
+            const sparkles = document.getElementById('gift-sparkles');
+            const glow = document.getElementById('gift-glow');
+            const tapsLeftLabel = document.getElementById('gift-taps-left');
+
+            // Trigger shake animation
+            giftSvg.classList.remove('gift-shake');
+            void giftSvg.offsetWidth;
+            giftSvg.classList.add('gift-shake');
+
+            if (giftTaps === 1) {
+                lid.style.transform = 'translateY(-6px) rotate(-4deg)';
+                glow.style.opacity = '0.4';
+                tapsLeftLabel.textContent = '2 taps left';
+                launchHeartBurst(5);
+            } else if (giftTaps === 2) {
+                lid.style.transform = 'translateY(-14px) rotate(6deg)';
+                sparkles.style.opacity = '1';
+                glow.style.opacity = '0.8';
+                tapsLeftLabel.textContent = '1 more tap!';
+                launchHeartBurst(10);
+            } else if (giftTaps === 3) {
+                lid.style.transform = 'translateY(-32px) rotate(-12deg)';
+                glow.style.opacity = '1';
+                tapsLeftLabel.textContent = 'Unwrapped! 🎉';
+                launchConfettiBurst(90);
+                setTimeout(() => {
+                    goToStage(5);
+                }, 650);
+            }
+        }
+
+        /* ==========================================================================
+           STAGE 5: VIRTUAL HUG & REPLAY
+           ========================================================================== */
+        const hugMessages = [
+            "Sending you the biggest, warmest birthday hug! 🤗💖",
+            "Virtual hug delivered! Hope you're smiling right now! ✨",
+            "Wrapped in love and birthday wishes! 🥰🎂",
+            "Another squeeze just because you deserve the world! 💝"
+        ];
+        let hugIndex = 0;
+
+        function sendVirtualHug() {
+            launchHeartBurst(22);
+            launchConfettiBurst(35);
+            showToast(hugMessages[hugIndex % hugMessages.length]);
+            hugIndex++;
+        }
+
+        function replaySurprise() {
+            goToStage(1);
+        }
+
+        let toastTimeout;
+        function showToast(msg) {
+            const box = document.getElementById('toast-box');
+            const text = document.getElementById('toast-text');
+            text.textContent = msg;
+
+            box.classList.remove('opacity-0', 'translate-y-4');
+            box.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                box.classList.add('opacity-0', 'translate-y-4');
+                box.classList.remove('opacity-100', 'translate-y-0');
+            }, 3200);
+        }
+
+        /* ==========================================================================
+           CANVAS PARTICLE SYSTEM (BACKGROUND HEARTS + CONFETTI BURSTS)
+           ========================================================================== */
+        const canvas = document.getElementById('particle-canvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let bgHearts = [];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Ambient floating background hearts
+        class AmbientHeart {
+            constructor() {
+                this.reset(true);
+            }
+            reset(initial = false) {
+                this.x = Math.random() * canvas.width;
+                this.y = initial ? Math.random() * canvas.height : canvas.height + 20;
+                this.size = Math.random() * 14 + 8;
+                this.speedY = Math.random() * 0.7 + 0.3;
+                this.wobble = Math.random() * Math.PI * 2;
+                this.wobbleSpeed = Math.random() * 0.02 + 0.01;
+                this.opacity = Math.random() * 0.35 + 0.12;
+                const colors = ['#fb7185', '#f43f5e', '#fda4af', '#f9a8d4'];
+                this.color = colors[Math.floor(Math.random() * colors.length)];
+            }
+            update() {
+                this.y -= this.speedY;
+                this.wobble += this.wobbleSpeed;
+                this.x += Math.sin(this.wobble) * 0.5;
+                if (this.y < -30) this.reset(false);
+            }
+            draw() {
+                ctx.save();
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = this.color;
+                drawHeartShape(ctx, this.x, this.y, this.size);
+                ctx.restore();
+            }
+        }
+
+        // Celebratory Confetti & Burst Hearts
+        class BurstParticle {
+            constructor(type = 'confetti') {
+                this.type = type;
+                this.x = canvas.width / 2 + (Math.random() - 0.5) * 140;
+                this.y = canvas.height / 2 + (Math.random() - 0.5) * 80;
+                const angle = Math.random() * Math.PI * 2;
+                const velocity = Math.random() * 9 + 4;
+                this.vx = Math.cos(angle) * velocity;
+                this.vy = Math.sin(angle) * velocity - 4;
+                this.gravity = type === 'heart' ? -0.05 : 0.22;
+                this.drag = 0.97;
+                this.size = type === 'heart' ? (Math.random() * 14 + 10) : (Math.random() * 8 + 5);
+                this.rotation = Math.random() * 360;
+                this.rotSpeed = (Math.random() - 0.5) * 10;
+                this.opacity = 1;
+                this.fade = Math.random() * 0.012 + 0.008;
+
+                const palette = ['#f43f5e', '#fb7185', '#fda4af', '#fbbf24', '#f472b6', '#ffffff', '#e11d48'];
+                this.color = palette[Math.floor(Math.random() * palette.length)];
+            }
+            update() {
+                this.vx *= this.drag;
+                this.vy *= this.drag;
+                this.vy += this.gravity;
+                this.x += this.vx;
+                this.y += this.vy;
+                this.rotation += this.rotSpeed;
+                this.opacity -= this.fade;
+            }
+            draw() {
+                if (this.opacity <= 0) return;
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, this.opacity);
+                ctx.translate(this.x, this.y);
+                ctx.rotate((this.rotation * Math.PI) / 180);
+                ctx.fillStyle = this.color;
+
+                if (this.type === 'heart') {
+                    drawHeartShape(ctx, 0, 0, this.size);
+                } else {
+                    ctx.fillRect(-this.size / 2, -this.size / 4, this.size, this.size / 2);
+                }
+                ctx.restore();
+            }
+        }
+
+        function drawHeartShape(context, x, y, size) {
+            context.beginPath();
+            const topCurveHeight = size * 0.3;
+            context.moveTo(x, y + topCurveHeight);
+            // Left curve
+            context.bezierCurveTo(
+                x, y, 
+                x - size / 2, y, 
+                x - size / 2, y + topCurveHeight
+            );
+            context.bezierCurveTo(
+                x - size / 2, y + (size + topCurveHeight) / 2, 
+                x, y + (size + topCurveHeight) / 1.4, 
+                x, y + size
+            );
+            // Right curve
+            context.bezierCurveTo(
+                x, y + (size + topCurveHeight) / 1.4, 
+                x + size / 2, y + (size + topCurveHeight) / 2, 
+                x + size / 2, y + topCurveHeight
+            );
+            context.bezierCurveTo(
+                x + size / 2, y, 
+                x, y, 
+                x, y + topCurveHeight
+            );
+            context.closePath();
+            context.fill();
+        }
+
+        function launchConfettiBurst(count = 60) {
+            for (let i = 0; i < count; i++) {
+                particles.push(new BurstParticle('confetti'));
+            }
+        }
+
+        function launchHeartBurst(count = 15) {
+            for (let i = 0; i < count; i++) {
+                particles.push(new BurstParticle('heart'));
+            }
+        }
+
+        // Populate ambient background hearts
+        for (let i = 0; i < 24; i++) {
+            bgHearts.push(new AmbientHeart());
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Draw ambient hearts
+            bgHearts.forEach(h => {
+                h.update();
+                h.draw();
+            });
+
+            // Draw active bursts
+            for (let i = particles.length - 1; i >= 0; i--) {
+                particles[i].update();
+                particles[i].draw();
+                if (particles[i].opacity <= 0) {
+                    particles.splice(i, 1);
+                }
+            }
+
+            requestAnimationFrame(animateParticles);
+        }
+
+        window.onload = function() {
+            initNames();
+            animateParticles();
+        };
+    </script>
+</body>
+</html>
